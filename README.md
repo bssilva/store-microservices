@@ -5,6 +5,9 @@
 Este projeto é uma **aplicação distribuída baseada em microserviços** para gerenciar o ciclo de vida de pedidos de uma loja virtual.  
 A aplicação é **containerizada com Docker**, utiliza **PostgreSQL** para persistência dos dados e **RabbitMQ** para comunicação assíncrona entre os serviços.
 
+## Diagrama de Microserviços
+[Visualize o diagrama completo online](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&edit=_blank&layers=1&nav=1&title=microservice.drawio)
+
 O sistema possui quatro serviços principais:
 
 1. **Stock** – Gerencia os produtos e quantidades disponíveis em estoque.
@@ -86,3 +89,4 @@ O sistema utiliza **RabbitMQ** para comunicação assíncrona entre os microserv
 - Docker & Docker Compose
 - PostgreSQL
 - RabbitMQ
+
