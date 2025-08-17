@@ -1,0 +1,142 @@
+services:
+  stock-pg:
+    image: bitnami/postgresql
+    container_name: stock-pg
+    env_file:
+      - ./stock/.env
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata_stock:/var/lib/postgresql/data
+    networks:
+      - internal
+    
+  stock:
+    build:
+      context: ./stock
+      dockerfile: Dockerfile
+    container_name: stock_service
+    command: npm run dev
+    env_file:
+      - ./stock/.env
+    depends_on:
+      - stock-pg
+    networks:
+      - internal
+
+  order-pg:
+    image: bitnami/postgresql
+    container_name: order-pg
+    env_file:
+      - ./order/.env
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_order:/var/lib/postgresql/data
+    networks:
+    - internal
+
+  order:
+    container_name: order_service
+    build:
+      context: ./order
+      dockerfile: Dockerfile
+    command: npm run dev 
+    volumes:
+      - ./order:/app            
+      - /order/node_modules        
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./order/.env
+    depends_on:
+      - order-pg
+      - stock
+      - rabbitmq
+    networks:
+      - internal
+
+  payment-pg:
+    image: bitnami/postgresql
+    container_name: payment-pg
+    env_file:
+      - ./payment/.env
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata_payment:/var/lib/postgresql/data
+    networks:
+    - internal
+
+  payment:
+    build:
+      context: ./payment
+      dockerfile: Dockerfile
+    container_name: payment_service
+    env_file:
+      - ./payment/.env
+    command: npm run dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: always
+    networks:
+      - internal
+
+  notification-pg:
+    image: bitnami/postgresql
+    container_name: notification-pg
+    env_file:
+      - ./notification/.env
+    ports:
+      - "5436:5432"
+    volumes:
+      - pgdata_notification:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  notification:
+    build:
+      context: ./notification
+      dockerfile: Dockerfile
+    container_name: notification_service
+    env_file:
+      - ./notification/.env
+    command: npm run dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: always
+    networks:
+      - internal
+      
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "15672:15672"   
+    environment:
+      RABBITMQ_DEFAULT_USER: user  
+      RABBITMQ_DEFAULT_PASS: password 
+    networks:
+      - internal
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+
+volumes:
+  pgdata_stock:
+  pgdata_order:
+  pgdata_payment:
+  pgdata_notification:
+  rabbitmq_data:
+
+networks:
+  internal:
+    driver: bridge
+
